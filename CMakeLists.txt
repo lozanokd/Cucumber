@@ -24,6 +24,7 @@ juce_add_plugin(Cucumber
   COPY_PLUGIN_AFTER_BUILD FALSE
   FORMATS VST3 Standalone
   VST3_CATEGORIES Instrument Synth)
+juce_generate_juce_header(Cucumber)
 target_sources(Cucumber PRIVATE PluginProcessor.cpp PluginEditor.cpp)
 target_compile_features(Cucumber PRIVATE cxx_std_17)
 target_compile_definitions(Cucumber PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
