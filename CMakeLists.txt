@@ -27,5 +27,5 @@ juce_add_plugin(Cucumber
 juce_generate_juce_header(Cucumber)
 target_sources(Cucumber PRIVATE PluginProcessor.cpp PluginEditor.cpp)
 target_compile_features(Cucumber PRIVATE cxx_std_17)
-target_compile_definitions(Cucumber PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_compile_definitions(Cucumber PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(Cucumber PRIVATE CucumberAssets juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
