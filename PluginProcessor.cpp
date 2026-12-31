@@ -21,7 +21,7 @@ float oscillator (int shape, double phase)
 
 CucumberAudioProcessor::CucumberAudioProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      state (*this, nullptr, "CUCUMBER", createParameterLayout())
+      state (*this, nullptr, "PICKLE", createParameterLayout())
 {
     for (int i = 0; i < 10; ++i) synth.addVoice (new CucumberVoice (*this));
     synth.addSound (new CucumberSound());
@@ -149,28 +149,28 @@ void CucumberAudioProcessor::auditionNote (int note, float velocity, int ms)
     juce::MessageManager::callAsync ([this, note, ms] { juce::Timer::callAfterDelay (ms, [this, note] { auditionMidi.addMessageToQueue (juce::MidiMessage::noteOff (1, note)); }); });
 }
 void CucumberAudioProcessor::blendSound (int milliseconds) { auto samples=juce::jmax(1,static_cast<int>(getSampleRate()*milliseconds/1000.0));sfxTotal.store(samples);sfxRemaining.store(samples); }
-juce::File CucumberAudioProcessor::presetFolder() const { auto f=juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("lozanokd/Cucumber/Presets"); f.createDirectory(); return f; }
+juce::File CucumberAudioProcessor::presetFolder() const { auto f=juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("lozanokd/Pickle/Presets"); f.createDirectory(); return f; }
 juce::ValueTree CucumberAudioProcessor::makePresetTree (const juce::String& name) const
 {
-    auto tree=const_cast<juce::AudioProcessorValueTreeState&>(state).copyState(); tree.setProperty ("presetName", name, nullptr); tree.setProperty ("plugin", "Cucumber", nullptr); tree.setProperty ("vendor", "lozanokd", nullptr); return tree;
+    auto tree=const_cast<juce::AudioProcessorValueTreeState&>(state).copyState(); tree.setProperty ("presetName", name, nullptr); tree.setProperty ("plugin", "Pickle", nullptr); tree.setProperty ("vendor", "lozanokd", nullptr); return tree;
 }
 void CucumberAudioProcessor::savePreset (const juce::String& name)
 {
     auto safe=name.trim().replaceCharacters ("\\/:*?\"<>|", "_________");
-    auto xml=makePresetTree (safe).createXml(); if (xml != nullptr) xml->writeTo (presetFolder().getChildFile (safe + ".cucumber.xml"));
+    auto xml=makePresetTree (safe).createXml(); if (xml != nullptr) xml->writeTo (presetFolder().getChildFile (safe + ".pickle.xml"));
 }
 juce::StringArray CucumberAudioProcessor::savedPresetNames() const
 {
-    juce::StringArray names; for (auto f : presetFolder().findChildFiles (juce::File::findFiles, false, "*.cucumber.xml")) names.add (f.getFileNameWithoutExtension().upToLastOccurrenceOf (".cucumber", false, false)); return names;
+    juce::StringArray names; for (auto f : presetFolder().findChildFiles (juce::File::findFiles, false, "*.pickle.xml")) names.add (f.getFileNameWithoutExtension().upToLastOccurrenceOf (".cucumber", false, false)); return names;
 }
 bool CucumberAudioProcessor::loadSavedPreset (const juce::String& name)
 {
-    auto f=presetFolder().getChildFile (name + ".cucumber.xml"); auto xml=juce::XmlDocument::parse (f); if (xml == nullptr) return false; loadPresetTree (juce::ValueTree::fromXml (*xml)); presetName=name; return true;
+    auto f=presetFolder().getChildFile (name + ".pickle.xml"); auto xml=juce::XmlDocument::parse (f); if (xml == nullptr) return false; loadPresetTree (juce::ValueTree::fromXml (*xml)); presetName=name; return true;
 }
-void CucumberAudioProcessor::deleteSavedPreset (const juce::String& name) { presetFolder().getChildFile (name + ".cucumber.xml").deleteFile(); }
+void CucumberAudioProcessor::deleteSavedPreset (const juce::String& name) { presetFolder().getChildFile (name + ".pickle.xml").deleteFile(); }
 void CucumberAudioProcessor::renameSavedPreset (const juce::String& oldName, const juce::String& newName)
 {
-    auto from=presetFolder().getChildFile (oldName + ".cucumber.xml"); auto to=presetFolder().getChildFile (newName.trim().replaceCharacters ("\\/:*?\"<>|", "_________") + ".cucumber.xml");
+    auto from=presetFolder().getChildFile (oldName + ".pickle.xml"); auto to=presetFolder().getChildFile (newName.trim().replaceCharacters ("\\/:*?\"<>|", "_________") + ".pickle.xml");
     if (from.existsAsFile() && ! to.existsAsFile()) from.moveFileTo (to);
 }
 void CucumberAudioProcessor::loadPresetTree (const juce::ValueTree& tree) { if (tree.isValid()) state.replaceState (tree); }
@@ -181,6 +181,6 @@ void CucumberAudioProcessor::exportMidi (const juce::File& file) const
 }
 void CucumberAudioProcessor::exportPreset (const juce::File& file) const { if (auto xml=makePresetTree (presetName).createXml()) xml->writeTo (file); }
 void CucumberAudioProcessor::getStateInformation (juce::MemoryBlock& dest) { auto xml=makePresetTree (presetName).createXml(); if (xml != nullptr) copyXmlToBinary (*xml, dest); }
-void CucumberAudioProcessor::setStateInformation (const void* data, int size) { if (auto xml=getXmlFromBinary (data, size)) { loadPresetTree (juce::ValueTree::fromXml (*xml)); presetName=xml->getStringAttribute ("presetName", "Untitled Cucumber"); } }
+void CucumberAudioProcessor::setStateInformation (const void* data, int size) { if (auto xml=getXmlFromBinary (data, size)) { loadPresetTree (juce::ValueTree::fromXml (*xml)); presetName=xml->getStringAttribute ("presetName", "Untitled Pickle"); } }
 juce::AudioProcessorEditor* CucumberAudioProcessor::createEditor() { return new CucumberAudioProcessorEditor (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new CucumberAudioProcessor(); }
