@@ -152,7 +152,7 @@ void CucumberAudioProcessor::blendSound (int milliseconds) { auto samples=juce::
 juce::File CucumberAudioProcessor::presetFolder() const { auto f=juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("lozanokd/Cucumber/Presets"); f.createDirectory(); return f; }
 juce::ValueTree CucumberAudioProcessor::makePresetTree (const juce::String& name) const
 {
-    auto tree=state.copyState(); tree.setProperty ("presetName", name, nullptr); tree.setProperty ("plugin", "Cucumber", nullptr); tree.setProperty ("vendor", "lozanokd", nullptr); return tree;
+    auto tree=const_cast<juce::AudioProcessorValueTreeState&>(state).copyState(); tree.setProperty ("presetName", name, nullptr); tree.setProperty ("plugin", "Cucumber", nullptr); tree.setProperty ("vendor", "lozanokd", nullptr); return tree;
 }
 void CucumberAudioProcessor::savePreset (const juce::String& name)
 {
