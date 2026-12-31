@@ -40,8 +40,8 @@ private:
     std::array<std::unique_ptr<juce::TextButton>, 13> keys;
     bool confirming = false, blending = false;
     int selectedCategory = 0, blendTicks = 0;
-    juce::FileChooser chooser { "Export Cucumber MIDI", juce::File(), "*.mid" };
-    juce::FileChooser presetChooser { "Export Cucumber preset", juce::File(), "*.cucumber.xml" };
+    juce::FileChooser chooser { "Export Pickle MIDI", juce::File(), "*.mid" };
+    juce::FileChooser presetChooser { "Export Pickle preset", juce::File(), "*.pickle.xml" };
     void askBlend (int category);
     void startBlend();
     void finishBlend();
