@@ -182,4 +182,5 @@ void CucumberAudioProcessor::exportMidi (const juce::File& file) const
 void CucumberAudioProcessor::exportPreset (const juce::File& file) const { if (auto xml=makePresetTree (presetName).createXml()) xml->writeTo (file); }
 void CucumberAudioProcessor::getStateInformation (juce::MemoryBlock& dest) { auto xml=makePresetTree (presetName).createXml(); if (xml != nullptr) copyXmlToBinary (*xml, dest); }
 void CucumberAudioProcessor::setStateInformation (const void* data, int size) { if (auto xml=getXmlFromBinary (data, size)) { loadPresetTree (juce::ValueTree::fromXml (*xml)); presetName=xml->getStringAttribute ("presetName", "Untitled Cucumber"); } }
+juce::AudioProcessorEditor* CucumberAudioProcessor::createEditor() { return new CucumberAudioProcessorEditor (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new CucumberAudioProcessor(); }
