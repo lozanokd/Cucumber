@@ -3,16 +3,20 @@
 
 namespace
 {
-juce::String promptPresetName (const juce::String& title, const juce::String& initial)
+void promptPresetName (const juce::String& title, const juce::String& initial, std::function<void (juce::String)> onSave)
 {
-    juce::AlertWindow dialog (title, "Enter a preset name:", juce::AlertWindow::NoIcon);
-    dialog.addTextEditor ("presetName", initial);
-    dialog.addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    dialog.addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
-    return dialog.runModalLoop() == 1 ? dialog.getTextEditorContents ("presetName") : juce::String();
+    auto* dialog = new juce::AlertWindow (title, "Enter a preset name:", juce::AlertWindow::NoIcon);
+    dialog->addTextEditor ("presetName", initial);
+    dialog->addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    dialog->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    dialog->enterModalState (true,
+        juce::ModalCallbackFunction::create ([dialog, onSave = std::move (onSave)] (int result)
+        {
+            if (result == 1)
+                onSave (dialog->getTextEditorContents ("presetName"));
+        }), true);
 }
 }
-
 CucumberAudioProcessorEditor::CucumberAudioProcessorEditor (CucumberAudioProcessor& p) : AudioProcessorEditor (&p), processor (p)
 {
     setSize (920, 720);
@@ -30,8 +34,8 @@ CucumberAudioProcessorEditor::CucumberAudioProcessorEditor (CucumberAudioProcess
     noButton.onClick=[this]{ confirming=false; yesButton.setVisible(false); noButton.setVisible(false); status.setText ("Cucumber returned. Choose another ingredient.", juce::dontSendNotification); repaint(); };
     playButton.onClick=[this]{ processor.auditionNote (60, .8f, 800); };
     regenButton.onClick=[this]{ auto result=processor.generatePreset(selectedCategory); status.setText("Fresh " + result[1] + " preset blended.",juce::dontSendNotification); updatePresetDisplay(); };
-    saveButton.onClick=[this]{ auto name=promptPresetName ("Save Cucumber preset", processor.getPresetName()); if(name.isNotEmpty()){processor.savePreset(name);status.setText("Saved “"+name+"” to your Cucumber library.",juce::dontSendNotification);} };
-    libraryButton.onClick=[this]{ auto names=processor.savedPresetNames(); if(names.isEmpty()){status.setText("Your preset library is empty.",juce::dontSendNotification);return;} juce::PopupMenu menu; for(int i=0;i<names.size();++i) menu.addItem(i+1,names[i]); menu.addSeparator(); menu.addItem(1000,"Rename saved preset…"); menu.addItem(1001,"Delete saved preset…"); menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&libraryButton),[this,names](int id){if(id>0&&id<=names.size()){processor.loadSavedPreset(names[id-1]);updatePresetDisplay();status.setText("Loaded “"+names[id-1]+"”.",juce::dontSendNotification);}else if(id==1000||id==1001){juce::PopupMenu sub;for(int i=0;i<names.size();++i)sub.addItem(i+1,names[i]);sub.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&libraryButton),[this,names,id](int n){if(n<=0||n>names.size())return;auto old=names[n-1];if(id==1001)processor.deleteSavedPreset(old);else{auto newer=promptPresetName("Rename preset",old);if(newer.isNotEmpty())processor.renameSavedPreset(old,newer);}});}}); };
+    saveButton.onClick=[this]{ promptPresetName ("Save Cucumber preset", processor.getPresetName(), [this] (juce::String name) { if (name.isNotEmpty()) { processor.savePreset (name); status.setText ("Saved “" + name + "” to your Cucumber library.", juce::dontSendNotification); } }); };
+    libraryButton.onClick=[this]{ auto names=processor.savedPresetNames(); if(names.isEmpty()){status.setText("Your preset library is empty.",juce::dontSendNotification);return;} juce::PopupMenu menu; for(int i=0;i<names.size();++i) menu.addItem(i+1,names[i]); menu.addSeparator(); menu.addItem(1000,"Rename saved preset…"); menu.addItem(1001,"Delete saved preset…"); menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&libraryButton),[this,names](int id){if(id>0&&id<=names.size()){processor.loadSavedPreset(names[id-1]);updatePresetDisplay();status.setText("Loaded “"+names[id-1]+"”.",juce::dontSendNotification);}else if(id==1000||id==1001){juce::PopupMenu sub;for(int i=0;i<names.size();++i)sub.addItem(i+1,names[i]);sub.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&libraryButton),[this,names,id](int n){if(n<=0||n>names.size())return;auto old=names[n-1];if(id==1001)processor.deleteSavedPreset(old);else{promptPresetName ("Rename preset", old, [this, old] (juce::String newer) { if (newer.isNotEmpty()) processor.renameSavedPreset (old, newer); });}});}}); };
     exportMidiButton.onClick=[this]{ chooser.launchAsync(juce::FileBrowserComponent::saveMode|juce::FileBrowserComponent::canSelectFiles,[this](const juce::FileChooser& fc){auto f=fc.getResult();if(f!=juce::File()){if(f.getFileExtension().isEmpty())f=f.withFileExtension(".mid");processor.exportMidi(f);status.setText("MIDI note exported.",juce::dontSendNotification);}}); };
     exportPresetButton.onClick=[this]{ presetChooser.launchAsync(juce::FileBrowserComponent::saveMode|juce::FileBrowserComponent::canSelectFiles,[this](const juce::FileChooser& fc){auto f=fc.getResult();if(f!=juce::File()){if(f.getFileExtension().isEmpty())f=f.withFileExtension(".cucumber.xml");processor.exportPreset(f);status.setText("Preset exported.",juce::dontSendNotification);}}); };
     yesButton.setVisible(false);noButton.setVisible(false);updatePresetDisplay();startTimerHz(15);
